@@ -1,0 +1,28 @@
+# Pilot GitHub Actions BosBa0 (15 Des 2026): cek publik terjadwal tanpa
+# secret, agar tidak tergantung egress VM. Kandidat: kaisar-gateway-watchdog
+# (dari VM gateway Kaisar tidak terjangkau; runner Actions memberi sudut
+# pandang independen). Jalan berdampingan dengan cron VM selama pilot.
+name: kaisar-gateway-check
+on:
+  schedule:
+    - cron: "47 1 * * *"   # 08:47 WIB (UTC+7), sama seperti cron VM
+  workflow_dispatch: {}
+  push:
+    paths:
+      - ".github/workflows/kaisar-gateway-check.yml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cek gateway Kaisar (publik)
+        id: probe
+        run: |
+          set +e
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 https://node.kaisar.io/ || echo 000)
+          echo "http_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Gateway node.kaisar.io -> HTTP $code"
+      - name: Catat hasil
+        run: echo "Hasil cek gateway Kaisar: HTTP ${{ steps.probe.outputs.http_code }} pada $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
