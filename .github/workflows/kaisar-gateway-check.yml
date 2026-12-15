@@ -25,4 +25,5 @@ jobs:
           echo "http_code=$code" >> "$GITHUB_OUTPUT"
           echo "Gateway node.kaisar.io -> HTTP $code"
       - name: Catat hasil
-        run: echo "Hasil cek gateway Kaisar: HTTP ${{ steps.probe.outputs.http_code }} pada $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Hasil cek gateway Kaisar: HTTP ${{ steps.probe.outputs.http_code }} pada $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
